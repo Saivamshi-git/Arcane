@@ -188,7 +188,7 @@ fun DeveloperCard() {
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Text(
-                            text = "Pranav Purwar",
+                            text = "Arcane Team",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSecondaryContainer
@@ -226,7 +226,7 @@ fun DeveloperCard() {
                         onClick = {
                             val intent = Intent(
                                 Intent.ACTION_VIEW,
-                                "https://github.com/PranavPurwar".toUri()
+                                "https://github.com/Saivamshi-git/Arcane".toUri()
                             )
                             context.startActivity(intent)
                         },
@@ -275,7 +275,7 @@ fun LinksSection() {
                 onClick = {
                     val intent = Intent(
                         Intent.ACTION_VIEW,
-                        "https://github.com/PranavPurwar/Arcane".toUri()
+                        "https://github.com/Saivamshi-git/Arcane".toUri()
                     )
                     context.startActivity(intent)
                 }
@@ -288,7 +288,7 @@ fun LinksSection() {
                 onClick = {
                     val intent = Intent(
                         Intent.ACTION_VIEW,
-                        "https://github.com/PranavPurwar/Arcane/issues".toUri()
+                        "https://github.com/Saivamshi-git/Arcane/issues".toUri()
                     )
                     context.startActivity(intent)
                 }

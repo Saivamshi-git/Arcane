@@ -71,7 +71,7 @@ beautiful experience while helping you build healthier digital habits.
 ## Getting Started
 
 Download from [GitHub Releases](https://github.com/PranavPurwar/Reef/releases)
-or [IzzyOnDroid](https://apt.izzysoft.de/packages/dev.pranav.reef).
+
 
 On first launch, a guided setup walks you through granting the required permissions.
 
@@ -83,54 +83,6 @@ Reef is available in multiple languages. Help make it accessible to more people 
 translations on [Weblate](https://hosted.weblate.org/engage/reef/).
 
 ---
-
-## Support Development
-
-If Reef has been helpful to you, please consider supporting its development with a small donation.
-Every contribution matters.
-
-**Open Collective:** https://opencollective.com/invokevirtual
-
-**Bitcoin (BTC):** `bc1q3eesyfn7lhql4c2khv56cyvw2374zkhe7r97hz`
-
-**Ethereum (ETH):** `0xD80A8D6E0fa433A8bDFC2D3F325159Db70605816`
-
-**Monero (XMR):**
-`848dAWBVk8GMaoRHg6HUP5CbkpY9pJra1KNQAo9yJ6vbJLFsjFD8ZHkGpi6FhVY7rsD4U9iR7brk64eknsC3bS7tV9JRU4f`
-
-**Solana (SOL):** `7FxTAJLmhXFp6wxVbUTpf8jDmzEX1CKVMdE8oLPNQvyb`
-
-**Litecoin (LTC):** `ltc1q3pqyj5ge5rdmqr00w03x4tlhm6rhcc6wrfyx8k`
-
-**UPI (India):** `pranavpurwar@fam`
-
-<img src="upi.jpeg" width="200" />
-
----
-
-## License
-
-Reef is licensed under the [MIT License](https://opensource.org/licenses/MIT). You are free to use,
-modify, and distribute this
-software.
-
-### 1. Mandatory Attribution
-
-Any derivative work, fork, or redistribution of this software **must** include a prominent link back
-to the original repository.
-This link must be visible to the end-user (e.g., in the "About" or "Settings" screen of the app).
-
-### 2. Trademark & Branding
-
-The name **"Reef"** and the **official app icon** are trademarks of Pranav Purwar.
-
-* You are **not** permitted to use the name "Reef" or the original icon for any derivative works or
-  forks.
-* Any redistribution must use a distinct name, a different package ID (e.g., changing
-  `com.pranav.reef` to something else), and a unique launcher icon.
-* This is to prevent confusion among users and to maintain the integrity of the original project.
-
-```text
 MIT License
 
 Copyright (c) 2023-2026 Pranav Purwar
