@@ -20,13 +20,15 @@ import androidx.compose.material.icons.rounded.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.core.net.toUri
-import dev.pranav.appintro.AppIntro
-import dev.pranav.appintro.IntroPage
+import dev.mp.appintro.AppIntro
+import dev.mp.appintro.IntroPage
 import dev.mp.arcane.R
 import dev.mp.arcane.routine.Routines
 import dev.mp.arcane.ui.ArcaneTheme
@@ -74,8 +76,8 @@ fun AppIntroScreen() {
         IntroPage(
             title = stringResource(R.string.app_name),
             description = stringResource(R.string.app_description),
-            icon = Icons.Rounded.HourglassTop,
-            backgroundColor = Color(0xFF093A8F),
+            icon = ImageVector.vectorResource(id = R.drawable.ic_kalachakra),
+            backgroundColor = Color(0xFF1A1A1A),
             contentColor = Color.White,
             onNext = { true }
         ),
@@ -85,7 +87,7 @@ fun AppIntroScreen() {
             title = stringResource(R.string.accessibility_service),
             description = stringResource(R.string.accessibility_service_description),
             icon = Icons.Rounded.AccessibilityNew,
-            backgroundColor = Color(0xFFFF3D00),
+            backgroundColor = Color(0xFF1A1A1A),
             contentColor = Color.White,
             onNext = {
                 if (!context.isAccessibilityServiceEnabledForBlocker()) {
@@ -100,7 +102,7 @@ fun AppIntroScreen() {
             title = stringResource(R.string.app_usage_statistics),
             description = stringResource(R.string.app_usage_statistics_description),
             icon = Icons.Rounded.QueryStats,
-            backgroundColor = Color(0xFF536DFE),
+            backgroundColor = Color(0xFF333333),
             contentColor = Color.White,
             onNext = {
                 if (!context.hasUsageStatsPermission()) {
@@ -139,7 +141,7 @@ fun AppIntroScreen() {
             title = stringResource(R.string.battery_optimization_exception),
             description = stringResource(R.string.battery_optimization_exception_description),
             icon = Icons.Rounded.BatteryChargingFull,
-            backgroundColor = Color(0xFF00BFA5),
+            backgroundColor = Color(0xFF1A1A1A),
             contentColor = Color.White,
             onNext = {
                 val isIgnoring = powerManager.isIgnoringBatteryOptimizations(context.packageName)

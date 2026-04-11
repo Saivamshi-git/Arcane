@@ -2,6 +2,7 @@ package dev.mp.arcane.accessibility
 
 import android.accessibilityservice.AccessibilityService
 import android.annotation.SuppressLint
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.PixelFormat
 import android.os.Handler
@@ -35,17 +36,15 @@ class BlockerService : AccessibilityService() {
     private var frictionStep = 0
     private val maxFrictionSteps = 5
     private var currentlyBlockedPackage: String? = null
-    private val temporaryAllowances = mutableMapOf<String, Long>()
 
-    // --- Updated State Variables ---
-    private var globalAllowanceExpiry = 0L // Changed from a Map to a single Long
+    // Timer State
+    private var globalAllowanceExpiry = 0L
     private var lastAllowedMinutes = 0
+    private var pendingReblockRunnable: Runnable? = null
 
     private lateinit var promptSection: View
     private lateinit var timerSection: View
     private lateinit var finishedSection: View
-
-    private var pendingReblockRunnable: Runnable? = null
 
     private val routinePollRunnable = object : Runnable {
         override fun run() {
@@ -72,176 +71,174 @@ class BlockerService : AccessibilityService() {
         handler.post(routinePollRunnable)
     }
 
-    // 1. --- Updated onAccessibilityEvent ---
+    // --- UPDATED LOGIC ---
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
-        val keyguardManager = getSystemService(KEYGUARD_SERVICE) as android.app.KeyguardManager
-        if (keyguardManager.isKeyguardLocked) return
+        val km = getSystemService(KEYGUARD_SERVICE) as android.app.KeyguardManager
+
+        // 1. HARD EXIT: Phone locked? Kill overlay immediately.
+        if (km.isKeyguardLocked) {
+            if (isOverlayShowing) removeBlockingOverlay()
+            return
+        }
 
         val pkg = event.packageName?.toString() ?: return
-        if (pkg == packageName) return
 
-        // A. GLOBAL ALLOWANCE CHECK: If timer is running, ignore everything
-        if (System.currentTimeMillis() < globalAllowanceExpiry) {
-            // If an overlay was somehow left hanging, clean it up
+        // 2. SYSTEM & SELF PROTECTION
+        if (pkg == "com.android.systemui" || pkg == packageName) {
+            return
+        }
+
+        // 3. HOME SCREEN DETECTION: Always remove overlay on Home
+        if (isLauncher(pkg)) {
+            // We only keep the overlay on Home if it's the "Time's Up" session
             if (isOverlayShowing && currentlyBlockedPackage != "timeout_session") {
                 removeBlockingOverlay()
             }
             return
         }
 
-        // B. OVERLAY PRIORITY: If the "Time's Up" screen is currently showing,
-        // do NOT allow background apps to trigger a new "Hold Up" block.
+        // 4. TIMER BYPASS: If an allowance is active, hide overlay (unless it's the session end screen)
+        if (System.currentTimeMillis() < globalAllowanceExpiry) {
+            if (isOverlayShowing && currentlyBlockedPackage != "timeout_session") {
+                removeBlockingOverlay()
+            }
+            return
+        }
+
+        // 5. SESSION LOCK: Let the "Time's Up" screen stay until dismissed.
         if (isOverlayShowing && currentlyBlockedPackage == "timeout_session") {
             return
         }
 
-        // C. EVENT FILTERING: Only trigger blocks on actual App Switches or Window changes.
-        // This prevents background content updates from re-triggering the overlay
-        // immediately after the global timer hits zero.
+        // 6. WINDOW CHANGE FILTER
         if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
 
-        // D. FOCUS MODE LOGIC
-        if (prefs.getBoolean("focus_mode", false)) {
-            if (Whitelist.isWhitelisted(pkg)) {
-                removeBlockingOverlay()
-                return
-            }
-
-            // If no timer is active and we just switched to/are in a blocked app:
-            Log.d("BlockerService", "Blocking $pkg: Timer expired/inactive")
-            showBlockingOverlay(pkg)
+        // 7. MASTER GATE: Focus Mode Check
+        val isFocusModeActive = prefs.getBoolean("focus_mode", false)
+        if (!isFocusModeActive) {
+            if (isOverlayShowing) removeBlockingOverlay()
             return
         }
 
-        // E. ROUTINE LOGIC (Standard Hard Block)
+        // 8. BLOCK LOGIC
+        if (BlockApps.isBlocked(pkg)) {
+            showBlockingOverlay(pkg)
+        } else {
+            // If the current app is safe/whitelisted and we aren't in a timeout session, clean up.
+            if (isOverlayShowing && currentlyBlockedPackage != "timeout_session") {
+                removeBlockingOverlay()
+            }
+        }
+
+        // 9. ROUTINE LOGIC (Fallback for usage limits)
         val blockReason = UsageTracker.checkBlockReason(this, pkg)
-        if (blockReason == UsageTracker.BlockReason.ROUTINE_LIMIT ||
-            (blockReason != UsageTracker.BlockReason.NONE && !Whitelist.isWhitelisted(pkg))) {
+        if (blockReason != UsageTracker.BlockReason.NONE) {
             removeBlockingOverlay()
             performGlobalAction(GLOBAL_ACTION_HOME)
-            showBlockedNotification(pkg, blockReason)
         }
     }
-    // --- FRICTION OVERLAY METHODS ---
 
-// 1. --- FRICTION OVERLAY METHODS ---
+    // Helper to detect current Home Screen
+    private fun isLauncher(packageName: String): Boolean {
+        val intent = Intent(Intent.ACTION_MAIN).apply {
+            addCategory(Intent.CATEGORY_HOME)
+        }
+        val resolveInfo = packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
+        return packageName == resolveInfo?.activityInfo?.packageName
+    }
 
     private fun showBlockingOverlay(pkg: String) {
-        // If an overlay is already showing:
-        if (isOverlayShowing) {
-            // If it's the "Time's Up" screen, don't let a normal app block overwrite it
-            if (currentlyBlockedPackage == "timeout_session") return
-            // If it's already showing for the same app, don't flicker/re-add
-            if (currentlyBlockedPackage == pkg) return
+        if (isOverlayShowing && currentlyBlockedPackage == pkg) return
+        if (isOverlayShowing && currentlyBlockedPackage == "timeout_session") return
 
-            // Otherwise, remove old to show new
+        if (isOverlayShowing || blockingView != null) {
             removeBlockingOverlay()
         }
 
         currentlyBlockedPackage = pkg
+        isOverlayShowing = true
+
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         val inflater = LayoutInflater.from(this)
         blockingView = inflater.inflate(R.layout.overlay_block, null)
 
-        // UI References
         promptSection = blockingView!!.findViewById(R.id.promptSection)
         timerSection = blockingView!!.findViewById(R.id.timerSection)
         finishedSection = blockingView!!.findViewById(R.id.finishedSection)
 
-        // Shared listeners
-        val backToFocusAction = View.OnClickListener {
+        val backAction = View.OnClickListener {
             performGlobalAction(GLOBAL_ACTION_HOME)
             removeBlockingOverlay()
         }
-        blockingView!!.findViewById<Button>(R.id.btnBackToFocus).setOnClickListener(backToFocusAction)
-        blockingView!!.findViewById<Button>(R.id.btnBackToFocus2).setOnClickListener(backToFocusAction)
+
+        blockingView!!.findViewById<Button>(R.id.btnBackToFocus).setOnClickListener(backAction)
+        blockingView!!.findViewById<Button>(R.id.btnBackToFocus2).setOnClickListener(backAction)
         blockingView!!.findViewById<Button>(R.id.btnYes).setOnClickListener { showTimerSelection() }
 
-        // Timer Options
         blockingView!!.findViewById<Button>(R.id.btn1min).setOnClickListener { allowForDuration(1) }
         blockingView!!.findViewById<Button>(R.id.btn5min).setOnClickListener { allowForDuration(5) }
         blockingView!!.findViewById<Button>(R.id.btn10min).setOnClickListener { allowForDuration(10) }
-
-        // Friction Flow
         blockingView!!.findViewById<Button>(R.id.btnAdd5min).setOnClickListener {
             frictionStep = 0
             startFrictionFlow()
         }
 
-        // Logic to decide which screen to show
-        if (pkg == "timeout_session") {
-            showFinished(lastAllowedMinutes)
-        } else {
-            showPrompt()
-        }
+        if (pkg == "timeout_session") showFinished(lastAllowedMinutes) else showPrompt()
 
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-                    WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                     WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,
             PixelFormat.TRANSLUCENT
         )
 
         try {
             windowManager?.addView(blockingView, params)
-            isOverlayShowing = true
         } catch (e: Exception) {
             Log.e("BlockerService", "Error adding overlay", e)
+            isOverlayShowing = false
         }
     }
 
     private fun removeBlockingOverlay() {
-        isOverlayShowing = false // Reset state immediately
+        isOverlayShowing = false
+        currentlyBlockedPackage = null
+        frictionStep = 0
+
         try {
             if (blockingView != null && blockingView?.isAttachedToWindow == true) {
                 windowManager?.removeViewImmediate(blockingView)
+                blockingView = null
             }
         } catch (e: Exception) {
             Log.e("BlockerService", "Error removing overlay", e)
-        } finally {
-            blockingView = null
-            currentlyBlockedPackage = null
         }
     }
 
     private fun allowForDuration(minutes: Int) {
         val durationMillis = minutes * 60 * 1000L
-
-        // Set global expiry
         globalAllowanceExpiry = System.currentTimeMillis() + durationMillis
         lastAllowedMinutes = minutes
 
-        // Clear overlay so user can use the phone
         removeBlockingOverlay()
 
-        // Refresh the re-block timer
         pendingReblockRunnable?.let { handler.removeCallbacks(it) }
-
         pendingReblockRunnable = Runnable {
-            globalAllowanceExpiry = 0L // Timer is officially over
-
+            globalAllowanceExpiry = 0L
             if (prefs.getBoolean("focus_mode", false)) {
-                // Show the "Finished" screen globally using the special tag
                 showBlockingOverlay("timeout_session")
             }
             pendingReblockRunnable = null
         }
-
         handler.postDelayed(pendingReblockRunnable!!, durationMillis)
     }
+
     private fun startFrictionFlow() {
         val tvQuestion = blockingView?.findViewById<TextView>(R.id.tvAwarenessQuestion)
         val btnAdd5 = blockingView?.findViewById<Button>(R.id.btnAdd5min)
-        val btnBack2 = blockingView?.findViewById<Button>(R.id.btnBackToFocus2)
-
-        // Ensure the back button still works during the friction flow
-        btnBack2?.setOnClickListener {
-            performGlobalAction(GLOBAL_ACTION_HOME)
-            removeBlockingOverlay()
-        }
 
         if (frictionStep < maxFrictionSteps) {
             tvQuestion?.text = AwarenessQuestions.getRandomQuestion()
@@ -280,8 +277,6 @@ class BlockerService : AccessibilityService() {
         handler.postDelayed(runnable, 1000)
     }
 
-
-
     private fun showPrompt() {
         promptSection.visibility = View.VISIBLE
         timerSection.visibility = View.GONE
@@ -296,73 +291,10 @@ class BlockerService : AccessibilityService() {
 
     private fun showFinished(minutesCompleted: Int) {
         val awarenessText = blockingView?.findViewById<TextView>(R.id.tvAwarenessQuestion)
-        awarenessText?.text = buildString {
-            append(minutesCompleted)
-            append(" minute")
-            if (minutesCompleted > 1) append("s")
-            append(" are up.\n\nWas that enough?")
-        }
+        awarenessText?.text = "$minutesCompleted minutes are up.\n\nWas that enough?"
         promptSection.visibility = View.GONE
         timerSection.visibility = View.GONE
         finishedSection.visibility = View.VISIBLE
-    }
-
-    @SuppressLint("MissingPermission")
-    private fun showBlockedNotification(pkg: String, reason: UsageTracker.BlockReason) {
-        val manager = NotificationManagerCompat.from(this)
-        if (manager.areNotificationsEnabled().not()) return
-
-        val appName = try {
-            packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0))
-        } catch (_: PackageManager.NameNotFoundException) {
-            pkg
-        }
-
-        val contentText = when (reason) {
-            UsageTracker.BlockReason.ROUTINE_LIMIT -> getString(R.string.blocked_by_routine, appName)
-            else -> getString(R.string.reached_limit, appName)
-        }
-
-        val notification = NotificationCompat.Builder(this, BLOCKER_CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setContentTitle(getString(R.string.app_blocked))
-            .setContentText(contentText)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setGroup(BLOCKER_GROUP_KEY)
-            .setAutoCancel(true)
-            .build()
-
-        val summary = NotificationCompat.Builder(this, BLOCKER_CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setGroup(BLOCKER_GROUP_KEY)
-            .setGroupSummary(true)
-            .build()
-
-        manager.notify(pkg.hashCode(), notification)
-        manager.notify(NotificationHelper.BLOCKER_SUMMARY_ID, summary)
-    }
-
-    @SuppressLint("MissingPermission")
-    private fun showFocusModeNotification(pkg: String) {
-        FocusStats.recordBlockEvent(pkg, "focus_mode")
-        if (NotificationManagerCompat.from(this).areNotificationsEnabled().not()) return
-        if (!prefs.getBoolean("focus_reminders", true)) return
-
-        val appName = try {
-            packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0))
-        } catch (_: PackageManager.NameNotFoundException) {
-            pkg
-        }
-
-        val notification = NotificationCompat.Builder(this, BLOCKER_CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setContentTitle(getString(R.string.distraction_blocked))
-            .setContentText(getString(R.string.you_were_using, appName))
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setAutoCancel(true)
-            .build()
-
-        NotificationManagerCompat.from(this).notify(pkg.hashCode(), notification)
     }
 
     override fun onInterrupt() {}
@@ -370,7 +302,6 @@ class BlockerService : AccessibilityService() {
     override fun onDestroy() {
         super.onDestroy()
         handler.removeCallbacks(routinePollRunnable)
-        // Add this to stop any 5-minute timers from firing after the service dies
         pendingReblockRunnable?.let { handler.removeCallbacks(it) }
         removeBlockingOverlay()
     }

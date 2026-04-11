@@ -232,7 +232,7 @@
     <string name="break_ended_message">是时候回到工作中了。您的专注阶段现在开始。</string>
     <string name="slide">滑动开启专注</string>
     <string name="release">松开</string>
-    <string name="slide_description">指尖轻划，\n开启你的深度专注时刻。</string>
+    <string name="slide_description">开启您的深度专注时刻</string>
     <string name="sample_routine">例如：预约下午 2:00 的“深度工作”计划</string>
     <string name="start_focus_session">开启专注模式</string>
     <string name="paused_focus_session">已暂停 • %1$s</string>

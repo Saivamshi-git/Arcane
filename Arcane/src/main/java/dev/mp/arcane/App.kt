@@ -12,6 +12,7 @@ import dev.mp.arcane.accessibility.BlockerService
 import dev.mp.arcane.receivers.DailySummaryScheduler
 import dev.mp.arcane.services.routines.RoutineAlarmScheduler
 import dev.mp.arcane.services.routines.RoutineSessionManager
+import dev.mp.arcane.data.GoalStorage
 import dev.mp.arcane.util.*
 import java.util.concurrent.TimeUnit
 
@@ -31,7 +32,9 @@ class App: Application(), Configuration.Provider {
 
         AppLimits.init(this)
         Whitelist.init(this)
+        BlockApps.init(this)
         FocusStats.init(this)
+        GoalStorage.init(this)
 
         scheduleWatcher(this)
 

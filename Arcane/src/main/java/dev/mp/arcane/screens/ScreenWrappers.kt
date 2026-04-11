@@ -19,6 +19,7 @@ import dev.mp.arcane.R
 import dev.mp.arcane.ui.appusage.AppUsageScreen
 import dev.mp.arcane.ui.appusage.AppUsageStats
 import dev.mp.arcane.ui.appusage.AppUsageViewModel
+import dev.mp.arcane.ui.whitelist.BlockAppsViewModel
 import dev.mp.arcane.ui.whitelist.WhitelistScreen
 import dev.mp.arcane.ui.whitelist.WhitelistViewModel
 
@@ -79,7 +80,8 @@ fun WhitelistScreenWrapper(
     packageManager: PackageManager,
     currentPackageName: String
 ) {
-    val viewModel: WhitelistViewModel = viewModel(
+    val whitelistViewModel: WhitelistViewModel = viewModel(
+        key = "whitelist_viewmodel",
         factory = object: ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T: ViewModel> create(modelClass: Class<T>): T =
@@ -87,11 +89,26 @@ fun WhitelistScreenWrapper(
         }
     )
 
+    val blockAppsViewModel: BlockAppsViewModel = viewModel(
+        key = "blockapps_viewmodel",
+        factory = object: ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T: ViewModel> create(modelClass: Class<T>): T =
+                BlockAppsViewModel(launcherApps, packageManager, currentPackageName) as T
+        }
+    )
+
     WhitelistScreen(
         onBackPress = { navController.popBackStack() },
-        uiState = viewModel.uiState.value,
-        onToggle = viewModel::toggleWhitelist,
-        searchQuery = viewModel.searchQuery.value,
-        onSearchQueryChange = viewModel::onSearchQueryChange
+        // Whitelist tab
+        uiState = whitelistViewModel.uiState.value,
+        searchQuery = whitelistViewModel.searchQuery.value,
+        onSearchQueryChange = whitelistViewModel::onSearchQueryChange,
+        onToggle = whitelistViewModel::toggleWhitelist,
+        // Block tab
+        blockUiState = blockAppsViewModel.uiState.value,
+        blockSearchQuery = blockAppsViewModel.searchQuery.value,
+        onBlockSearchQueryChange = blockAppsViewModel::onSearchQueryChange,
+        onToggleBlock = blockAppsViewModel::toggleBlock,
     )
 }

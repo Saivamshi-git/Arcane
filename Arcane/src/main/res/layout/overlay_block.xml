@@ -6,7 +6,7 @@
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#EF000000"
+        android:background="#EF4D4D4D"
         android:padding="24dp">
 
         <LinearLayout
@@ -40,7 +40,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="60dp"
                 android:layout_marginBottom="12dp"
-                android:backgroundTint="#333333"
+                android:backgroundTint="#666666"
                 android:text="Yes, I need it"
                 android:textColor="#FFFFFF" />
 
@@ -48,7 +48,7 @@
                 android:id="@+id/btnBackToFocus"
                 android:layout_width="match_parent"
                 android:layout_height="60dp"
-                android:backgroundTint="#3861d1"
+                android:backgroundTint="#333333"
                 android:text="No, back to focus"
                 android:textColor="#FFFFFF" />
         </LinearLayout>
@@ -75,31 +75,30 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                android:orientation="horizontal"
-                android:weightSum="3">
+                android:orientation="vertical">
 
                 <Button
                     android:id="@+id/btn1min"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="60dp"
-                    android:layout_marginEnd="4dp"
-                    android:layout_weight="1"
-                    android:text="1m" />
+                    android:layout_marginBottom="8dp"
+                    android:backgroundTint="#fffdfdff"
+                    android:text="1 min" />
 
                 <Button
                     android:id="@+id/btn5min"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="60dp"
-                    android:layout_marginEnd="4dp"
-                    android:layout_weight="1"
-                    android:text="5m" />
+                    android:layout_marginBottom="8dp"
+                    android:backgroundTint="#ffffffff"
+                    android:text="5 min" />
 
                 <Button
                     android:id="@+id/btn10min"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="60dp"
-                    android:layout_weight="1"
-                    android:text="10m" />
+                    android:backgroundTint="#ffffffff"
+                    android:text="10 min" />
             </LinearLayout>
 
             <LinearLayout
@@ -124,6 +123,7 @@
                     android:id="@+id/btnStartCustom"
                     android:layout_width="wrap_content"
                     android:layout_height="60dp"
+                    android:backgroundTint="#ffffffff"
                     android:text="Start" />
             </LinearLayout>
         </LinearLayout>
@@ -161,7 +161,7 @@
                 android:id="@+id/btnBackToFocus2"
                 android:layout_width="match_parent"
                 android:layout_height="60dp"
-                android:backgroundTint="#3861d1"
+                android:backgroundTint="#666666"
                 android:text="Back to Focus"
                 android:textColor="#FFFFFF" />
         </LinearLayout>

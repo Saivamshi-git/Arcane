@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "dev.pranav.appintro"
+    namespace = "dev.mp.appintro"
     compileSdk {
         version = release(36) {
             minorApiLevel = 1

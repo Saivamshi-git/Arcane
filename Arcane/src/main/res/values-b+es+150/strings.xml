@@ -316,7 +316,7 @@
     <string name="break_ended_message">Es hora de volver al trabajo. Su sesión de enfoque está empezando ahora.</string>
     <string name="slide">Slide</string>
     <string name="release">Liberación</string>
-    <string name="slide_description">Diapositiva para iniciar un trabajo profundo\nperíodo de sesiones</string>
+    <string name="slide_description">Iniciar una sesión de trabajo profundo</string>
     <string name="sample_routine">Por ejemplo, horario \"Deep Work\" rutina a las 2:00 PM</string>
     <string name="start_focus_session">Iniciar una sesión de enfoque</string>
     <string name="paused_focus_session">Pausa • %1$s</string>

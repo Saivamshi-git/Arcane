@@ -1,4 +1,4 @@
-package dev.pranav.appintro
+package dev.mp.appintro
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState

@@ -200,3 +200,59 @@ object Whitelist {
         "com.fampay.in",
     )
 }
+
+object BlockApps {
+    private lateinit var sharedPreferences: SharedPreferences
+
+    /** Entertainment / distraction apps that are blocked by default. */
+    val defaultBlockedApps = hashSetOf(
+        "com.instagram.android",
+        "com.android.chrome",
+        "com.whatsapp",
+        "com.facebook.katana",
+        "com.twitter.android",
+        "com.snapchat.android",
+        "com.zhiliaoapp.musically",  // TikTok
+        "com.ss.android.ugc.trill",  // TikTok alternate
+        "com.reddit.frontpage",
+        "com.netflix.mediaclient",
+        "com.google.android.youtube",
+        "com.facebook.orca",         // Messenger
+        "com.pinterest",
+        "com.linkedin.android",
+        "com.tumblr",
+        "com.discord",
+    )
+
+    fun init(context: Context) {
+        sharedPreferences = context.getSharedPreferences("blockapps", Context.MODE_PRIVATE)
+
+        // On first run populate defaults
+        if (sharedPreferences.all.isEmpty()) {
+            val editor = sharedPreferences.edit()
+            defaultBlockedApps.forEach { pkg -> editor.putBoolean(pkg, true) }
+            editor.apply()
+        }
+    }
+
+    fun isBlocked(packageName: String): Boolean =
+        sharedPreferences.getBoolean(packageName, false)
+
+    fun block(packageName: String) {
+        sharedPreferences.edit().putBoolean(packageName, true).apply()
+    }
+
+    fun unblock(packageName: String) {
+        sharedPreferences.edit().putBoolean(packageName, false).apply()
+    }
+
+    fun getBlockedCount(launcherApps: android.content.pm.LauncherApps): Int {
+        val launchablePackages =
+            launcherApps.getActivityList(null, android.os.Process.myUserHandle())
+                .map { it.applicationInfo.packageName }
+                .toSet()
+        return sharedPreferences.all.count { (pkg, isBlocked) ->
+            isBlocked == true && launchablePackages.contains(pkg)
+        }
+    }
+}

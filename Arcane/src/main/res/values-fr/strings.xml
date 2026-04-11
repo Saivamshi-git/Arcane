@@ -274,7 +274,7 @@
     <string name="donate_later">Peut-être plus tard</string>
     <string name="paused_focus_session">Paused • %1$s</string>
     <string name="blocked_by_routine">%1$s est bloqué par votre routine active</string>
-    <string name="slide_description">Diapositive pour commencer un travail profond\nsession</string>
+    <string name="slide_description">Démarrer une séance de travail intense</string>
     <string name="start_focus_session">Commencer une séance de discussion</string>
     <string name="select_sound_description">Choisissez un son de notification</string>
     <string name="set_limit_for">Limite de réglage pour %1$s</string>

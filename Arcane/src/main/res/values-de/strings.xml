@@ -310,7 +310,7 @@
     <string name="break_ended_message">Zeit, wieder an die Arbeit zu kommen. Ihre Fokussierung beginnt jetzt.</string>
     <string name="slide">Diagonale</string>
     <string name="release">Release</string>
-    <string name="slide_description">Dia, um eine tiefe Arbeit zu starten\nSitzung</string>
+    <string name="slide_description">Fokus-Sitzung starten</string>
     <string name="sample_routine">Zum Beispiel, Zeitplan \"Deep Work\" Routine um 2:00 Uhr</string>
     <string name="start_focus_session">Beginn einer Fokussitzung</string>
     <string name="paused_focus_session">• %1$s</string>

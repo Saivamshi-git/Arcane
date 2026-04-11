@@ -1,4 +1,4 @@
-package dev.pranav.appintro
+package dev.mp.appintro
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.EmojiNature
+import androidx.compose.material.icons.rounded.EmojiObjects
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.*
@@ -317,8 +318,8 @@ class MainActivity: ComponentActivity() {
                                     pendingFocusModeStart = true
                                     showAccessibilityDialog()
                                 },
-                                currentTimeLeft = currentTimeLeft,
-                                currentTimerState = currentTimerState,
+                                onNavigateToGoalSetup = { navController.navigate(Screen.GoalSetup) },
+                                onNavigateToGoalStatus = { navController.navigate(Screen.GoalStatus) },
                                 whitelistedAppsCount = whitelistedCount,
                                 dailyUsageText = dailyUsageText
                             )
@@ -455,6 +456,24 @@ class MainActivity: ComponentActivity() {
                             FocusSessionDetailScreen(
                                 sessionId = route.sessionId,
                                 onBackPressed = { navController.popBackStack() }
+                            )
+                        }
+
+                        composable<Screen.GoalSetup> {
+                            GoalSetupScreen(
+                                onBackPressed = { navController.popBackStack() },
+                                onSaveComplete = { navController.popBackStack() }
+                            )
+                        }
+
+                        composable<Screen.GoalStatus> {
+                            GoalStatusScreen(
+                                onBackPressed = { navController.popBackStack() },
+                                onEditGoal = {
+                                    navController.navigate(Screen.GoalSetup) {
+                                        launchSingleTop = true
+                                    }
+                                }
                             )
                         }
                     }
@@ -603,7 +622,7 @@ private fun ArcaneBottomNavBar(
                 onClick = { onItemSelected(1) }
             )
             BottomNavItem(
-                icon = Icons.Rounded.EmojiNature,
+                icon = Icons.Rounded.EmojiObjects,
                 label = stringResource(R.string.nav_focus),
                 selected = selectedItem == 2,
                 onClick = { onItemSelected(2) }

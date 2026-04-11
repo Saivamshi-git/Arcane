@@ -277,7 +277,7 @@
     <string name="reminder_channel_description">Notificaciones que te recuerdan sobre el uso de la pantalla.</string>
     <string name="permissions_description">Para asegurar que Arcane funcione correctamente, por favor conceda los siguientes permisos.</string>
     <string name="accessibility_error_toast">No puedes usar Arcane without accessibility service enabled</string>
-    <string name="slide_description">Diapositiva para iniciar un trabajo profundo\nperíodo de sesiones</string>
+    <string name="slide_description">Iniciar una sesión de trabajo profundo</string>
     <string name="dnd_description">Notificaciones de silencio durante el foco</string>
     <plurals name="app_will_be_blocked_in">
         <item quantity="one">%1$s será bloqueado en %2$d minuto</item>

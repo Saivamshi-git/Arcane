@@ -1,4 +1,4 @@
-package dev.pranav.appintro
+package dev.mp.appintro
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.fillMaxSize

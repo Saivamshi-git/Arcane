@@ -36,4 +36,10 @@ sealed class Screen {
 
     @Serializable
     data class FocusSessionDetail(val sessionId: String): Screen()
+
+    @Serializable
+    data object GoalSetup: Screen()
+
+    @Serializable
+    data object GoalStatus: Screen()
 }

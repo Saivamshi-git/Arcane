@@ -1,4 +1,4 @@
-package dev.pranav.appintro
+package dev.mp.appintro
 
 import androidx.compose.animation.*
 import androidx.compose.animation.core.MutableTransitionState
